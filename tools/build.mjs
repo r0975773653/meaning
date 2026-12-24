@@ -18,11 +18,7 @@ if (process.argv[2] === '--keys') {
   const [, , page, dataFile, out] = process.argv, {at, ...data} = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
   for (const k of ['items', 'log', 'notes', 'evidence', 'brief', 'recs', 'insights', 'airules', 'sorting', 'entries', 'acks', 'calendar']) if (!Array.isArray(data[k])) throw new Error('缺資料：' + k);
   if (!at || !data.items.length) throw new Error('缺 at 或 items');
-  let html = fs.readFileSync(page, 'utf8');
-  const swap = (a, b) => { if (!html.includes(a)) throw new Error('頁面找不到：' + a); html = html.replace(a, b); };
-  swap('已記下，AI 會在每月 3 日分格並對照避險題。', '已複製。貼到專案聊天，Claude 就會記下。');
-  swap('沒有存成功，文字還在，請再按一次。', '沒有複製成功，請再按一次。');
-  swap('type="submit">記下<', 'type="submit">複製紀錄<');
+  const html = fs.readFileSync(page, 'utf8');
   const {spki} = JSON.parse(fs.readFileSync(path.join(out, 'pub.json'), 'utf8')), raw = c.getRandomValues(new Uint8Array(32)), iv = c.getRandomValues(new Uint8Array(12));
   const wrapped = new Uint8Array(await s.encrypt({name: 'RSA-OAEP'}, await s.importKey('spki', Buffer.from(spki, 'base64'), RSA, false, ['encrypt']), raw));
   const ct = new Uint8Array(await s.encrypt({name: 'AES-GCM', iv}, await s.importKey('raw', raw, 'AES-GCM', false, ['encrypt']), new TextEncoder().encode(JSON.stringify({html, data, at}))));
