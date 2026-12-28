@@ -86,7 +86,7 @@ const run = ({html, data, at}) => {
   const app = $('app'); $('gate').remove(); app.hidden = false; app.innerHTML = html;
   const foot = document.createElement('div'); foot.className = 'foot';
   foot.innerHTML = '<span></span><a href="https://claude.ai/artifact/XTpYPz2a9t9wNP9CT2fyNh" rel="noopener">打開正本</a><button type="button">鎖上</button>';
-  foot.firstChild.textContent = '資料截至 ' + at + '，每月 3 日更新'; (app.querySelector('.mn') || app).append(foot);
+  foot.firstChild.textContent = '資料截至 ' + at; (app.querySelector('.mn') || app).append(foot);
   foot.lastChild.addEventListener('click', async () => { try { await idb('readwrite', (s) => s.delete('key')); } catch {} location.reload(); });
   new MutationObserver((m) => { if (m.some((x) => x.type === 'attributes' && (x.oldValue === null) !== (x.target.getAttribute('hidden') === null))) later(); }).observe(app, {subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true});
   app.querySelectorAll('script').forEach((s) => { const n = document.createElement('script'); n.textContent = '(() => {' + s.textContent + '\n})();'; s.replaceWith(n); });
