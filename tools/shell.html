@@ -38,11 +38,9 @@ body{margin:0;background:var(--page);color:var(--color-fg);font:16px/1.6 var(--f
 ::view-transition-new(root){animation:vt .9s cubic-bezier(.45,0,.15,1)}::view-transition-old(root){animation:none}
 @keyframes vt{from{clip-path:circle(0 at 50% 34%)}to{clip-path:circle(150% at 50% 34%)}}
 }
-.foot{max-width:680px;box-sizing:border-box;margin:24px auto 0;padding:0 20px 32px;font-size:14px;color:var(--color-fg-muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between}
-.foot a,.foot button{min-width:44px;justify-content:center;color:inherit;font:inherit;background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (max-width:619px){
 #app .mn-hero{padding-top:calc(18px + env(safe-area-inset-top))}
-#app .foot{padding-bottom:calc(32px + env(safe-area-inset-bottom))}#app .mn{padding-bottom:0}
+#app .mn{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
 }
 </style></head><body>
 <div id="gate" class="gate"><form id="f">
@@ -73,7 +71,7 @@ const open = async (key) => {
   const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(2 + n, 14 + n)}, aes, b.slice(14 + n))));
 };
-const run = ({html, data, at}) => {
+const run = ({html, data}) => {
   const L = {}, C = {}, D = {}, on = [], P = {}, bad = {}; let queued = false;
   const ACK = 'meaning-acks'; try { data.acks = [...data.acks, ...JSON.parse(localStorage.getItem(ACK) || '[]')]; } catch {}
   const rows = (id) => id in C ? C[id].fn(...C[id].inputs.map(rows)) : data[id];
@@ -88,10 +86,6 @@ const run = ({html, data, at}) => {
     collection: () => ({add: async (r) => { await navigator.clipboard.writeText('意義紀錄（' + r.day + '）：' + r.text); }}),
     doc: () => ({set: async (r) => { data.acks.push(r); localStorage.setItem(ACK, JSON.stringify(data.acks)); later(); }})}};
   const app = $('app'); $('gate').remove(); app.hidden = false; app.innerHTML = html;
-  const foot = document.createElement('div'); foot.className = 'foot';
-  foot.innerHTML = '<span></span><a href="https://claude.ai/artifact/XTpYPz2a9t9wNP9CT2fyNh" rel="noopener">打開正本</a><button type="button">鎖上</button>';
-  foot.firstChild.textContent = '資料截至 ' + at; (app.querySelector('.mn') || app).append(foot);
-  foot.lastChild.addEventListener('click', async () => { try { await idb('readwrite', (s) => s.delete('key')); } catch {} location.reload(); });
   new MutationObserver((m) => { if (m.some((x) => x.type === 'attributes' && (x.oldValue === null) !== (x.target.getAttribute('hidden') === null))) later(); }).observe(app, {subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true});
   app.querySelectorAll('script').forEach((s) => { const n = document.createElement('script'); n.textContent = '(() => {' + s.textContent + '\n})();'; s.replaceWith(n); });
   later();
